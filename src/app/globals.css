@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian-950: #09090b;
+  --color-obsidian-900: #0f1115;
+  --color-obsidian-800: #161920;
+  --color-obsidian-700: #1e222b;
+  --color-obsidian-600: #262b36;
+  --color-hairline: #222630;
+  --color-hairline-strong: #3b4252;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #09090b;
+  color: #f4f4f5;
+  font-family: var(--font-sans);
+  color-scheme: dark;
+  margin: 0;
+  padding: 0;
+}
+
+/* Crisp dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262b36;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4252;
+}
+
+@keyframes voice-bar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-voice-bar {
+  animation: voice-bar 0.75s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes soft-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.voice-orb-active {
+  animation: soft-pulse-ring 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}

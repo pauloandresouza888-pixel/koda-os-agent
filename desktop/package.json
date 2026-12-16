@@ -1,0 +1,56 @@
+{
+  "name": "koda-os-agent-desktop",
+  "version": "2.4.0",
+  "description": "KODA OS Agent — Aplicativo Desktop para Windows, macOS e Linux",
+  "main": "main.js",
+  "author": "KODA",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^34.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.koda.osagent",
+    "productName": "KODA OS Agent",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "launcher.html",
+      "icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        },
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "KODA-OS-Agent-Portable.exe"
+    },
+    "nsis": {
+      "artifactName": "KODA-OS-Agent-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KODA AI"
+    }
+  }
+}

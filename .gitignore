@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+desktop/node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Electron build artifacts
+desktop/dist/
+desktop/out/
+
+# Environment & secrets (NEVER commit .env!)
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

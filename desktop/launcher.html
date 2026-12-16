@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KODA OS Agent — Conectar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #09090b; color: #f4f4f5;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: grid; place-items: center; padding: 24px;
+    }
+    .card {
+      width: 100%; max-width: 480px;
+      background: #0f1115; border: 1px solid #222630;
+      border-radius: 20px; padding: 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; }
+    .brand h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand span { font-size: 12px; color: #71717a; display: block; margin-top: 2px; }
+    .desc { margin-top: 16px; font-size: 13px; line-height: 1.55; color: #a1a1aa; }
+    .err {
+      margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1);
+      color: #fecaca; font-size: 12px; line-height: 1.45; display: none;
+    }
+    label.field { display: block; margin-top: 18px; font-size: 12px; color: #a1a1aa; font-weight: 500; }
+    input[type="url"] {
+      width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #262b36; background: #09090b; color: #f4f4f5;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px;
+      outline: none;
+    }
+    input[type="url"]:focus { border-color: #10b981; }
+    .check {
+      margin-top: 12px; display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; color: #d4d4d8; cursor: pointer;
+    }
+    .check input { accent-color: #10b981; width: 15px; height: 15px; }
+    .actions { margin-top: 18px; display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 10px 14px; border-radius: 10px; border: 0;
+      background: #10b981; color: #042116; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #34d399; }
+    .btn-sec {
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #262b36; background: #161920; color: #d4d4d8;
+      font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .btn-sec:hover { background: #1e222b; color: #fff; }
+    .bridge {
+      margin-top: 18px; padding-top: 16px; border-top: 1px solid #222630;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: #a1a1aa;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #f59e0b; }
+    .dot.on { background: #10b981; }
+    .hint { margin-top: 14px; font-size: 11px; color: #71717a; text-align: center; }
+    kbd { background: #161920; border: 1px solid #262b36; border-radius: 4px; padding: 1px 5px; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <form id="form" class="card">
+    <div class="brand">
+      <img src="icon.png" alt="KODA" />
+      <div>
+        <h1>KODA OS Agent</h1>
+        <span>Aplicativo Desktop · v2.4</span>
+      </div>
+    </div>
+    <p class="desc">
+      Informe o endereço do seu servidor KODA (local <code style="color:#34d399">http://127.0.0.1:3000</code> ou URL publicada na nuvem) para abrir como aplicativo nativo do Windows.
+    </p>
+    <div id="err" class="err"></div>
+
+    <label class="field" for="url">Endereço do servidor KODA</label>
+    <input id="url" type="url" required placeholder="http://127.0.0.1:3000" />
+
+    <label class="check">
+      <input id="autoBridge" type="checkbox" checked />
+      <span>Iniciar <code style="color:#e4e4e7">koda_bridge.py</code> automaticamente (se instalado)</span>
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="btn">Abrir KODA</button>
+      <button type="button" id="localBtn" class="btn-sec">Usar Local</button>
+    </div>
+
+    <div class="bridge">
+      <span><span id="dot" class="dot"></span><span id="bridgeText">Verificando Ponte Local...</span></span>
+      <button type="button" id="bridgeBtn" class="btn-sec" style="padding:6px 10px;font-size:11.5px">Iniciar Ponte</button>
+    </div>
+
+    <p class="hint">Aperte <kbd>Alt</kbd> ou <kbd>Ctrl</kbd>+<kbd>,</kbd> a qualquer momento para trocar o servidor.</p>
+  </form>
+
+  <script>
+    const urlInput = document.getElementById("url");
+    const autoBridge = document.getElementById("autoBridge");
+    const errEl = document.getElementById("err");
+    const dotEl = document.getElementById("dot");
+    const bridgeText = document.getElementById("bridgeText");
+    const bridgeBtn = document.getElementById("bridgeBtn");
+
+    function showError(msg) {
+      if (!msg) { errEl.style.display = "none"; return; }
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("error")) showError(params.get("error"));
+
+    async function refresh() {
+      const cfg = await window.kodaDesktop.getConfig();
+      urlInput.value = cfg.serverUrl || cfg.defaultUrl;
+      autoBridge.checked = cfg.autoStartBridge !== false;
+      dotEl.className = "dot" + (cfg.bridgeRunning ? " on" : "");
+      if (cfg.bridgeRunning) {
+        bridgeText.textContent = "Ponte Local rodando";
+        bridgeBtn.textContent = "Parar";
+      } else if (cfg.bridgeScript) {
+        bridgeText.textContent = "Ponte encontrada (parada)";
+        bridgeBtn.textContent = "Iniciar Ponte";
+      } else {
+        bridgeText.textContent = "koda_bridge.py não encontrado";
+        bridgeBtn.textContent = "Tentar iniciar";
+      }
+    }
+
+    document.getElementById("localBtn").addEventListener("click", () => {
+      urlInput.value = "http://127.0.0.1:3000";
+    });
+
+    bridgeBtn.addEventListener("click", async () => {
+      const cfg = await window.kodaDesktop.getConfig();
+      if (cfg.bridgeRunning) {
+        await window.kodaDesktop.stopBridge();
+      } else {
+        const res = await window.kodaDesktop.startBridge();
+        if (!res.ok) showError(res.message);
+      }
+      refresh();
+    });
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showError("");
+      const res = await window.kodaDesktop.saveAndOpen({
+        serverUrl: urlInput.value.trim(),
+        autoStartBridge: autoBridge.checked,
+      });
+      if (!res.ok) showError(res.error || "Erro ao abrir.");
+    });
+
+    refresh();
+  </script>
+</body>
+</html>
